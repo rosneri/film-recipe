@@ -30,10 +30,10 @@ export function readClips(film, footage) {
   );
 }
 
-export function problemsOf(film, clips) {
+export function problemsOf(film, clips, langs = film.langs) {
   const problems = [];
   for (const scene of film.scenes) {
-    for (const lang of film.langs) {
+    for (const lang of langs) {
       const caption = scene.caption?.[lang];
       if (!caption) problems.push(`${scene.id}: no ${lang} caption`);
       const count = `${scene.kicker?.[lang] ?? ""} ${caption ?? ""}`.trim().split(/\s+/).length;

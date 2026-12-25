@@ -153,9 +153,10 @@ export default {
   goes dark; with `stay` it moves there from the last scene) and `clock`. Steps without a hold share the time that is left.
 - `graphic` draws pictures from `footage/pictures/` in place of a phone, or beside the words: `wall`,
   `lineUp`, `climb`, `shelves` and `posters`.
+- The first scene starts already open, with no fade: apps and sites show a film's first frame as its picture.
 - `proof` says why the scene is true. A scene that shows the app without one is a problem.
 
-`film render` stops and tells you when a caption is too long to read, a step was never recorded or
+`film render` stops and tells you when a caption is too long to read in the language it renders, a step was never recorded or
 the waits don't fit the scene.
 
 ## Film only what you may show

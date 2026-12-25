@@ -13,7 +13,7 @@ export const shapes = { wide: [1920, 1080], tall: [1080, 1920] };
 export async function render({ config, path, lang, shape, fps, stills, draft }) {
   const film = { ...readFilm(path), lang };
   const clips = readClips(film, config.footage);
-  const problems = problemsOf(film, clips);
+  const problems = problemsOf(film, clips, [lang]);
 
   for (const problem of problems) console.log(`! ${problem}`);
   if (problems.length > 0 && !draft) return false;

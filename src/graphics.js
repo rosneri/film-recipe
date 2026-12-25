@@ -65,7 +65,7 @@ function lineUp(box, { cards: given }) {
   return (since) =>
     cards.forEach((one, index) => {
       const place = places[index];
-      const come = easeOut((since - 0.15 - index * 0.13) / 0.7);
+      const come = easeOut((since - 0.1 - index * 0.08) / 0.55);
       put(one, {
         x: middle.x + (place.x - middle.x) * (0.4 + 0.6 * come),
         y: place.y + (1 - come) * 160 * unit + Math.sin(since * 1.1 + index) * 5 * unit,
@@ -94,7 +94,7 @@ function shelves(box, { cards: given, rows: count = wide ? 4 : 5 }) {
       const row = Math.floor(place / across);
       const column = place % across;
       const slide = (row % 2 ? -1 : 1) * (since - 3) * 26 * unit + (row % 2 ? step / 2 : 0);
-      const come = easeOut((since - 0.1 - row * 0.14 - column * 0.05) / 0.6);
+      const come = easeOut((since - 0.05 - row * 0.09 - column * 0.03) / 0.5);
       put(one, {
         x: middle.x + (column - (across - 1) / 2) * step + slide,
         y: middle.y + (row - (count - 1) / 2) * step * 1.25 + (1 - come) * 70 * unit,
@@ -137,7 +137,7 @@ function posters(box, { cards: given }) {
   return (since) =>
     cards.forEach((one, index) => {
       const column = index % 2;
-      const come = easeOut((since - 0.15 - index * 0.3) / 0.7);
+      const come = easeOut((since - 0.1 - index * 0.18) / 0.55);
       put(one, {
         x: middle.x + (0.5 - column) * step.x,
         y: middle.y + (Math.floor(index / 2) - 0.5) * step.y + (1 - come) * 180 * unit,
@@ -165,7 +165,7 @@ async function drawGraphic(scene, since, left) {
     }
   }
   drawn.get(scene.id)?.(since);
-  box.style.opacity = scene.last ? 1 : 1 - easeInOut(1 - left / 0.35);
+  box.style.opacity = scene.last ? 1 : 1 - easeInOut(1 - left / 0.22);
 }
 
 function drawCurtain(phone, curtain, since) {

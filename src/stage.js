@@ -71,7 +71,7 @@ function placeOf(count, index) {
   return { height, x, y: innerHeight * 0.595 };
 }
 
-async function drawPhone(phone, shot, before, count, index, since, left) {
+async function drawPhone(phone, shot, before, count, index, since, left, opening) {
   const clip = window.clips[shot.clip];
   const at = (shot.from ?? 0) + since * (shot.speed ?? 1);
   const { order, taps } = shot.laid;
@@ -96,10 +96,10 @@ async function drawPhone(phone, shot, before, count, index, since, left) {
   drawCurtain(phone, shot.curtain, since);
 
   const { height, x, y } = placeOf(count, index);
-  const enter = shot.stay ? 1 : easeOut(since / 0.6);
-  const leave = shot.hold ? 0 : easeInOut(1 - left / 0.35);
+  const enter = shot.stay ? 1 : easeOut((since + opening) / 0.4);
+  const leave = shot.hold ? 0 : easeInOut(1 - left / 0.22);
   const focus = shot.focus?.only === (wide ? "tall" : "wide") ? undefined : shot.focus;
-  const near = focus ? easeInOut((since - (focus.at ?? 0.5)) / 0.9) : 0;
+  const near = focus ? easeInOut((since - (focus.at ?? 0.5)) / 0.7) : 0;
   const scale = 1 + near * ((focus?.scale ?? 1) - 1);
   const towards = near * (0.5 - (focus?.y ?? 0.5)) * height * scale;
   const dy = wide ? towards : Math.max(towards, ((scale - 1) * height) / 2);
@@ -141,6 +141,9 @@ function drawTap(mark, taps, at) {
   mark.style.transform = `translate(-50%, -50%) scale(${1.5 - 0.6 * close + 0.9 * easeOut(after)})`;
 }
 
+/** The first frame is what other apps show as the film's picture, so the first scene starts already open. */
+const opened = 2;
+
 window.seek = async (time) => {
   let start = 0;
   let scene = film.scenes.at(-1);
@@ -155,16 +158,17 @@ window.seek = async (time) => {
       before = one;
     }
   }
+  const opening = scene === film.scenes[0] ? opened : 0;
   const since = time - start;
   const left = scene.seconds - since;
   const shots = scene.shots ?? [];
   const beside = ["lineUp", "climb", "shelves", "posters"].includes(scene.graphic?.kind);
   body.classList.toggle("alone", shots.length === 0 && !beside);
-  await drawGraphic(scene, since, left);
+  await drawGraphic(scene, since + opening, left);
   await Promise.all(
     phones.map((phone, index) => {
       phone.style.display = shots[index] ? "" : "none";
-      return shots[index] ? drawPhone(phone, shots[index], before?.shots?.[index], shots.length, index, since, left) : null;
+      return shots[index] ? drawPhone(phone, shots[index], before?.shots?.[index], shots.length, index, since, left, opening) : null;
     }),
   );
   line.textContent = scene.caption[film.lang];
@@ -176,9 +180,10 @@ window.seek = async (time) => {
   kicker.style.display = scene.kicker ? "" : "none";
   note.textContent = theme.note?.[film.lang] ?? "";
   note.style.display = scene.example ? "" : "none";
-  const shown = easeOut((since - 0.1) / 0.5) * (scene.last ? 1 : 1 - easeInOut(1 - left / 0.3));
+  const come = easeOut((since + opening - 0.1) / 0.35);
+  const shown = come * (scene.last ? 1 : 1 - easeInOut(1 - left / 0.2));
   words.style.opacity = shown;
-  words.style.transform = `translateY(${(1 - easeOut((since - 0.1) / 0.5)) * 36 * unit}px)`;
+  words.style.transform = `translateY(${(1 - come) * 36 * unit}px)`;
   mark.style.display = scene.last ? "" : "none";
   mark.style.opacity = easeOut((since - 0.5) / 0.6);
   mark.style.bottom = wide ? "16%" : "26%";

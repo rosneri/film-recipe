@@ -34,6 +34,11 @@ test("a missing language, proof or clip is a problem", () => {
   );
 });
 
+test("only the languages asked for are checked", () => {
+  const film = { ...filmOf({}), langs: ["en", "he"] };
+  assert.deepEqual(problemsOf(film, clips, ["en"]), []);
+});
+
 test("a clip that ends before its scene is a problem", () => {
   const film = filmOf({ proof: "The player", shots: [{ clip: "player", from: 2 }] });
   assert.deepEqual(problemsOf(film, clips), ["listen: player ends before the scene does"]);
