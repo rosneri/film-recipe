@@ -136,6 +136,7 @@ export default {
 | --- | --- |
 | `step(name)` | Films until the picture is still, and names that moment |
 | `tap(target, until?)` | Taps and writes down where. With `until`, loading is left out until that shows |
+| `drag(target, onto, seconds)` | Drags one element onto another with a finger, which the film draws |
 | `scroll(pixels, seconds)` | Scrolls the page's main list, softly |
 | `type(text)` | Types letter by letter |
 | `play(seconds)` | Films things that never stop moving |
@@ -150,7 +151,7 @@ export default {
 - A shot has `clip`, `after`, `until`, `holds`, `from` (skip seconds), `cut` (the scene may end first), `speed`, `focus`
   (`at`, `x`, `y`, `scale`, `only: "wide"`) and `clock`. Steps without a hold share the time that is left.
 - `graphic` draws pictures from `footage/pictures/` in place of a phone, or beside the words: `wall`,
-  `lineUp`, `climb` and `posters`.
+  `lineUp`, `climb`, `shelves` and `posters`.
 - `proof` says why the scene is true. A scene that shows the app without one is a problem.
 
 `film render` stops and tells you when a caption is too long to read, a step was never recorded or

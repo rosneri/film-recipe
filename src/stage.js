@@ -141,7 +141,7 @@ window.seek = async (time) => {
   const since = time - start;
   const left = scene.seconds - since;
   const shots = scene.shots ?? [];
-  const beside = ["lineUp", "climb", "posters"].includes(scene.graphic?.kind);
+  const beside = ["lineUp", "climb", "shelves", "posters"].includes(scene.graphic?.kind);
   body.classList.toggle("alone", shots.length === 0 && !beside);
   await drawGraphic(scene, since, left);
   await Promise.all(

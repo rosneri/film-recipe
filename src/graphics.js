@@ -76,6 +76,34 @@ function lineUp(box, { cards: given }) {
     });
 }
 
+function shelves(box, { cards: given, rows: count = wide ? 4 : 5 }) {
+  const width = wide ? innerHeight * 0.197 : innerWidth * 0.226;
+  const step = width * 1.07;
+  const each = Math.ceil(given.length / count);
+  const middle = wide ? { x: innerWidth * 0.26, y: innerHeight / 2 } : { x: innerWidth / 2, y: innerHeight * 0.66 };
+  const across = Math.ceil((wide ? innerWidth * 0.56 : innerWidth) / step) + 3;
+  const cards = Array.from({ length: count * across }, (_, place) => {
+    const row = Math.floor(place / across);
+    const { picture, name } = given[(row * each + ((place % across) % each)) % given.length];
+    return card(picture, name?.[film.lang]);
+  });
+  box.classList.add("shelves");
+  box.append(...cards);
+  return (since) =>
+    cards.forEach((one, place) => {
+      const row = Math.floor(place / across);
+      const column = place % across;
+      const slide = (row % 2 ? -1 : 1) * (since - 3) * 26 * unit + (row % 2 ? step / 2 : 0);
+      const come = easeOut((since - 0.1 - row * 0.14 - column * 0.05) / 0.6);
+      put(one, {
+        x: middle.x + (column - (across - 1) / 2) * step + slide,
+        y: middle.y + (row - (count - 1) / 2) * step * 1.25 + (1 - come) * 70 * unit,
+        width,
+        shown: come,
+      });
+    });
+}
+
 function climb(box, { cards: given }) {
   const width = wide ? innerHeight * 0.25 : innerWidth * 0.36;
   const from = wide ? { x: 0.075, y: 0.8 } : { x: 0.2, y: 0.8 };
@@ -120,7 +148,7 @@ function posters(box, { cards: given }) {
     });
 }
 
-const kinds = { wall, lineUp, climb, posters };
+const kinds = { wall, lineUp, climb, shelves, posters };
 const drawn = new Map();
 
 async function drawGraphic(scene, since, left) {

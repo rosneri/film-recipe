@@ -5,6 +5,10 @@ const fps = 30;
 const stillFrames = 5;
 const longestSettle = 2;
 
+function eased(x) {
+  return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+}
+
 export function deviceOf({ screen, lang }) {
   return {
     viewport: { width: screen.width, height: screen.height - screen.statusBar },
@@ -105,6 +109,36 @@ export async function take({ browser, config, base, state, lang, out, clip }) {
     }
   }
 
+  async function drag(target, onto, seconds = 0.9) {
+    const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 });
+    const from = middle(await target.boundingBox());
+    const to = middle(await onto.boundingBox());
+    const touch = (type, point) =>
+      lens.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
+    const parts = Math.round(seconds * fps);
+
+    taps.push({
+      at: pictures.length / fps,
+      x: from.x / view.width,
+      y: from.y / view.height,
+      to: { x: to.x / view.width, y: to.y / view.height, seconds },
+    });
+    await touch("touchStart", from);
+
+    for (let index = 1; index <= parts; index += 1) {
+      const part = eased(index / parts);
+
+      await touch("touchMove", {
+        x: from.x + (to.x - from.x) * part,
+        y: from.y + (to.y - from.y) * part,
+      });
+      await frame();
+    }
+
+    await touch("touchEnd");
+    await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => undefined);
+  }
+
   async function type(text) {
     for (const letter of text) {
       await page.keyboard.type(letter);
@@ -131,16 +165,15 @@ export async function take({ browser, config, base, state, lang, out, clip }) {
     const parts = Math.round(seconds * fps);
 
     for (let index = 1; index <= parts; index += 1) {
-      const x = index / parts;
-      const eased = x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
-      await page.evaluate((top) => (window.scroller.scrollTop = top), from + pixels * eased);
+      const top = from + pixels * eased(index / parts);
+      await page.evaluate((to) => (window.scroller.scrollTop = to), top);
       await frame();
     }
   }
 
   try {
     await page.goto(new URL(clip.start, base).href);
-    await clip.run({ page, config, step, tap, type, scroll, play, shown });
+    await clip.run({ page, config, step, tap, drag, type, scroll, play, shown });
   } catch (error) {
     await page.screenshot({ path: join(out, `${clip.name}-failed.jpg`), type: "jpeg" });
     throw error;
