@@ -147,7 +147,7 @@ export default {
 
 - A scene has `id`, `seconds`, `caption` and up to two `shots`. `kicker` is the small line above the
   caption, and `last` marks the end card.
-- A shot has `clip`, `after`, `until`, `holds`, `from` (skip seconds), `speed`, `focus`
+- A shot has `clip`, `after`, `until`, `holds`, `from` (skip seconds), `cut` (the scene may end first), `speed`, `focus`
   (`at`, `x`, `y`, `scale`, `only: "wide"`) and `clock`. Steps without a hold share the time that is left.
 - `graphic` draws pictures from `footage/pictures/` in place of a phone, or beside the words: `wall`,
   `lineUp`, `climb` and `posters`.

@@ -63,6 +63,8 @@ export function holdProblemsOf(clip, shot, seconds) {
   if (unknown.length > 0) return unknown.map((name) => `${shot.clip} has no step "${name}"`);
   if (names.length === 0) return [];
 
+  if (shot.cut) return [];
+
   const length = laidOut(clip, shot, seconds).order.length / clip.fps;
   const needed = (length - (shot.from ?? 0)) / (shot.speed ?? 1);
 
