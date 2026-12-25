@@ -149,7 +149,8 @@ export default {
 - A scene has `id`, `seconds`, `caption` and up to two `shots`. `kicker` is the small line above the
   caption, and `last` marks the end card.
 - A shot has `clip`, `after`, `until`, `holds`, `from` (skip seconds), `cut` (the scene may end first), `speed`, `focus`
-  (`at`, `x`, `y`, `scale`, `only: "wide"`) and `clock`. Steps without a hold share the time that is left.
+  (`at`, `x`, `y`, `scale`, `only: "wide"`), `light` (`top`, `bottom`, `side`, `at`: one part of the screen stays lit and the rest
+  goes dark; with `stay` it moves there from the last scene) and `clock`. Steps without a hold share the time that is left.
 - `graphic` draws pictures from `footage/pictures/` in place of a phone, or beside the words: `wall`,
   `lineUp`, `climb`, `shelves` and `posters`.
 - `proof` says why the scene is true. A scene that shows the app without one is a problem.

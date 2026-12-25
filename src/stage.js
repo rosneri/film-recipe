@@ -38,7 +38,7 @@ const phones = [0, 1].map(() => {
   const phone = document.createElement("div");
   phone.className = "phone";
   phone.innerHTML =
-    '<div class="glass"><div class="bar"><span>9:41</span><i></i></div><div class="screen"><canvas></canvas><div class="tap"></div></div><div class="island"></div><div class="curtain"><div></div><div></div><img alt="" /><i></i></div></div>';
+    '<div class="glass"><div class="bar"><span>9:41</span><i></i></div><div class="screen"><canvas></canvas><div class="light"></div><div class="tap"></div></div><div class="island"></div><div class="curtain"><div></div><div></div><img alt="" /><i></i></div></div>';
   for (const half of phone.querySelectorAll(".curtain div"))
     half.style.backgroundImage = `url("${window.pictures}/curtain.png")`;
   phone.querySelector(".curtain img").src = `${window.pictures}/wording.png`;
@@ -71,7 +71,7 @@ function placeOf(count, index) {
   return { height, x, y: innerHeight * 0.595 };
 }
 
-async function drawPhone(phone, shot, count, index, since, left) {
+async function drawPhone(phone, shot, before, count, index, since, left) {
   const clip = window.clips[shot.clip];
   const at = (shot.from ?? 0) + since * (shot.speed ?? 1);
   const { order, taps } = shot.laid;
@@ -108,7 +108,20 @@ async function drawPhone(phone, shot, count, index, since, left) {
   phone.style.opacity = enter * (1 - leave);
   phone.style.transform = `translate(${x - height * 0.23725 + dx}px, ${y - height / 2 + dy + (1 - enter) * 90 * unit}px) scale(${scale})`;
 
+  drawLight(phone.querySelector(".light"), shot.light, shot.stay ? before?.light : undefined, since);
   drawTap(phone.querySelector(".tap"), taps, at);
+}
+
+function drawLight(mark, light, before, since) {
+  mark.style.opacity = 0;
+  if (!light) return;
+  const near = easeInOut((since - (light.at ?? 0)) / 0.5);
+  const from = before ?? light;
+  const top = from.top + near * (light.top - from.top);
+  const bottom = from.bottom + near * (light.bottom - from.bottom);
+  const side = light.side ?? 0.06;
+  mark.style.opacity = before ? 1 : near;
+  mark.style.inset = `${top * 100}% ${side * 100}% ${(1 - bottom) * 100}%`;
 }
 
 const closing = 0.45;
@@ -131,12 +144,16 @@ function drawTap(mark, taps, at) {
 window.seek = async (time) => {
   let start = 0;
   let scene = film.scenes.at(-1);
+  let before;
   for (const one of film.scenes) {
     if (time < start + one.seconds) {
       scene = one;
       break;
     }
-    if (one !== film.scenes.at(-1)) start += one.seconds;
+    if (one !== film.scenes.at(-1)) {
+      start += one.seconds;
+      before = one;
+    }
   }
   const since = time - start;
   const left = scene.seconds - since;
@@ -147,7 +164,7 @@ window.seek = async (time) => {
   await Promise.all(
     phones.map((phone, index) => {
       phone.style.display = shots[index] ? "" : "none";
-      return shots[index] ? drawPhone(phone, shots[index], shots.length, index, since, left) : null;
+      return shots[index] ? drawPhone(phone, shots[index], before?.shots?.[index], shots.length, index, since, left) : null;
     }),
   );
   line.textContent = scene.caption[film.lang];
