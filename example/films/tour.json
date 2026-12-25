@@ -1,0 +1,30 @@
+{
+  "name": "tour",
+  "langs": ["en"],
+  "scenes": [
+    { "id": "hook", "seconds": 3.2, "caption": { "en": "Plants forgive a lot. Not everything." } },
+    {
+      "id": "list",
+      "seconds": 5,
+      "kicker": { "en": "Fernwell" },
+      "caption": { "en": "See who is thirsty today." },
+      "proof": "The list marks the plants that need water",
+      "shots": [{ "clip": "water-a-plant", "until": "all the plants", "holds": { "the list": 1.2 } }]
+    },
+    {
+      "id": "water",
+      "seconds": 6,
+      "caption": { "en": "One tap, and it remembers." },
+      "proof": "Watering a plant adds today to its week",
+      "shots": [
+        {
+          "clip": "water-a-plant",
+          "after": "all the plants",
+          "holds": { "the fern opens": 1.2, "watered": 2 },
+          "focus": { "at": 2.6, "y": 0.62, "scale": 1.25 }
+        }
+      ]
+    },
+    { "id": "end", "seconds": 2.6, "last": true, "caption": { "en": "Fernwell. Happy plants." } }
+  ]
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Stage</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        --background: #11131a;
+        --glow: #3b4a7a;
+        --glow-low: #1f2742;
+        --ink: #f4f5f8;
+        --accent: #9db4ff;
+        --edge: #6f7a99;
+        --card: #1c2030;
+        --title-font: system-ui, sans-serif;
+        --title-weight: 800;
+        --text-font: system-ui, sans-serif;
+        --text-weight: 500;
+        position: fixed;
+        inset: 0;
+        overflow: clip;
+        background: var(--background);
+        color: var(--ink);
+        font-family: var(--text-font);
+      }
+      #glow {
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(38% 60% at 50% 30%, color-mix(in srgb, var(--glow) 67%, transparent), transparent 70%),
+          radial-gradient(60% 50% at 50% 110%, var(--glow-low), transparent 70%);
+      }
+      .tall #glow {
+        background:
+          radial-gradient(75% 38% at 50% 34%, color-mix(in srgb, var(--glow) 67%, transparent), transparent 72%),
+          radial-gradient(90% 30% at 50% 108%, var(--glow-low), transparent 70%);
+      }
+      #graphic {
+        position: absolute;
+        inset: 0;
+      }
+      #graphic.wall::after {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(52% 19% at 50% 50%, color-mix(in srgb, var(--background) 90%, transparent) 25%, transparent),
+          color-mix(in srgb, var(--background) calc(100% * (1 - var(--dim))), transparent);
+      }
+      .card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: calc(var(--u) * 26);
+        background: var(--card);
+        box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 44) #0008;
+      }
+      .card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .card span {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 34% 8% 7%;
+        background: linear-gradient(transparent, #000000cc);
+        font: var(--title-weight) calc(var(--u) * 27) / 1.1 var(--title-font);
+        text-align: center;
+      }
+      .posters .card {
+        overflow: visible;
+        background: none;
+        box-shadow: none;
+      }
+      .posters .card img {
+        border-radius: calc(var(--u) * 20);
+        box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 44) #0008;
+      }
+      .posters .card span {
+        inset: 100% 0 auto;
+        padding: 3% 0 0;
+        background: none;
+        font-size: calc(var(--u) * 34);
+        white-space: nowrap;
+      }
+      .curtain {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        overflow: hidden;
+      }
+      .curtain div {
+        position: absolute;
+        inset: 0 50% 0 0;
+        background-size: 200% 100%;
+      }
+      .curtain div + div {
+        inset: 0 0 0 50%;
+        background-position: 100% 0;
+      }
+      .curtain img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 14%;
+      }
+      .curtain i {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      #words {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.4vmin;
+      }
+      #kicker {
+        color: var(--accent);
+        font: var(--text-weight) calc(var(--u) * 36) / 1.2 var(--text-font);
+      }
+      #line {
+        font: var(--title-weight) calc(var(--u) * var(--line, 78)) / 1.08 var(--title-font);
+        text-wrap: balance;
+      }
+      .wide #words {
+        inset-inline-start: 8%;
+        top: 0;
+        bottom: 0;
+        width: 44%;
+      }
+      .tall #words {
+        inset-inline: 8%;
+        top: 10.5%;
+        height: 13.5%;
+        text-align: center;
+      }
+      .alone #words {
+        inset: 0 10%;
+        width: auto;
+        height: auto;
+        align-items: center;
+        text-align: center;
+      }
+      .phone {
+        left: 0;
+        top: 0;
+        position: absolute;
+        width: calc(var(--h) * 0.4745);
+        height: var(--h);
+        border-radius: calc(var(--h) * 0.069);
+        background: #050505;
+        padding: calc(var(--h) * 0.0125);
+        box-shadow:
+          0 0 0 calc(var(--h) * 0.0025) var(--edge),
+          0 0 calc(var(--h) * 0.16) color-mix(in srgb, var(--glow) 40%, transparent),
+          0 calc(var(--h) * 0.05) calc(var(--h) * 0.12) #0009;
+      }
+      .glass {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: calc(var(--h) * 0.057);
+        background: var(--background);
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+      }
+      .web .screen {
+        top: var(--bar);
+      }
+      .screen canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .bar {
+        display: none;
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(var(--bar) + 0.05%);
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.6% 9% 0;
+        direction: ltr;
+        color: var(--bar-ink);
+        font: var(--text-weight) calc(var(--h) * 0.0185) / 1 var(--text-font);
+      }
+      .web .bar {
+        display: flex;
+      }
+      .bar i {
+        width: calc(var(--h) * 0.028);
+        height: calc(var(--h) * 0.0135);
+        border-radius: calc(var(--h) * 0.004);
+        background: var(--bar-ink);
+      }
+      .island {
+        position: absolute;
+        z-index: 1;
+        top: 1.3%;
+        left: 34%;
+        width: 32%;
+        height: 4.1%;
+        border-radius: 99px;
+        background: #000;
+      }
+      .tap {
+        position: absolute;
+        width: 15%;
+        aspect-ratio: 1;
+        border: calc(var(--h) * 0.004) solid #fff;
+        border-radius: 50%;
+        background: #80808059;
+        box-shadow:
+          0 0 0 calc(var(--h) * 0.0012) #0005,
+          0 0 calc(var(--h) * 0.014) #0006;
+        opacity: 0;
+      }
+      #note {
+        margin-top: calc(var(--u) * 28);
+        color: color-mix(in srgb, var(--ink) 60%, transparent);
+        font: 400 calc(var(--u) * 30) / 1.3 var(--text-font);
+      }
+      #mark {
+        position: absolute;
+        inset-inline: 0;
+        text-align: center;
+      }
+      #mark img {
+        height: calc(var(--u) * 96);
+        filter: var(--logo-filter, none);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="glow"></div>
+    <div id="graphic"></div>
+    <div id="phones"></div>
+    <div id="words">
+      <div id="kicker"></div>
+      <div id="line"></div>
+      <div id="note"></div>
+    </div>
+    <div id="mark"><img alt="" /></div>
+    <script src="stage.js"></script>
+    <script src="graphics.js"></script>
+  </body>
+</html>

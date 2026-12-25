@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0 }
+body { min-height: 100vh; background: #f3f6ec; color: #1d2a1a; font: 17px/1.4 system-ui, sans-serif; overflow-x: hidden }
+header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; background: #f3f6ecee }
+header b { font-size: 24px; letter-spacing: -.02em }
+header span { padding: 6px 12px; border-radius: 99px; background: #dce8c8; font-size: 14px; font-weight: 600 }
+main { display: grid; gap: 14px; padding: 8px 18px 60px }
+.plant { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; padding: 14px; border: 0; border-radius: 24px; background: #fff; font: inherit; text-align: start }
+.plant b { display: block; font-size: 19px }
+.plant span { color: #5e6d57 }
+.plant.dry span { color: #a34a1f; font-weight: 600 }
+.leaf { aspect-ratio: 1; border-radius: 20px; background: radial-gradient(circle at 30% 25%, #ffffff55, transparent 40%), conic-gradient(from 210deg, var(--one), var(--two), var(--one)) }
+#sheet { position: fixed; inset: 0; z-index: 2; padding: 26px 24px; background: #f3f6ec; transform: translateY(100%); transition: transform .45s cubic-bezier(.2, .8, .2, 1) }
+#sheet.open { transform: none }
+#sheet .leaf { height: 300px; width: 100%; aspect-ratio: auto; border-radius: 32px }
+h1 { margin: 22px 0 4px; font-size: 34px; letter-spacing: -.03em }
+#water { width: 100%; margin: 24px 0; padding: 18px; border: 0; border-radius: 99px; background: #2f6b34; color: #fff; font: 700 18px system-ui; transition: background .3s }
+#water.done { background: #6f9a5a }
+.week { display: flex; gap: 8px; align-items: end; height: 96px }
+.week i { flex: 1; height: 24%; border-radius: 8px; background: #cddcb6; transition: height .6s .1s, background .3s }
+.week i.wet { height: 78%; background: #4b8fbf }
+small { display: block; margin-top: 10px; color: #5e6d57 }
